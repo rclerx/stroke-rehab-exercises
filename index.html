@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
   <title>Daily Exercises</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <div class="app">
@@ -47,11 +47,28 @@
       </div>
 
       <div id="view-history" class="view">
+        <div class="backup-bar">
+          <div class="backup-actions">
+            <button id="backup-save" class="backup-btn primary" type="button">Save backup</button>
+            <button id="backup-restore" class="backup-btn" type="button">Restore</button>
+            <div id="backup-status" class="backup-status" role="status"></div>
+          </div>
+          <input type="file" id="restore-file" class="restore-file" accept=".json,application/json">
+          <div id="restore-panel" class="restore-panel">
+            <p id="restore-summary" class="restore-summary"></p>
+            <p class="restore-note">Restoring adds missing days. It never removes history.</p>
+            <div class="backup-actions">
+              <button id="restore-history" class="backup-btn primary" type="button">Restore history only</button>
+              <button id="restore-all" class="backup-btn" type="button">History + replace exercise list</button>
+              <button id="restore-cancel" class="backup-btn" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
         <div id="history-list" class="history-list"></div>
       </div>
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

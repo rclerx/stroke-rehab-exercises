@@ -1,6 +1,8 @@
 'use strict';
 
 var STORAGE_KEY = 'strokeRehabExercises';
+var LAST_BACKUP_KEY = 'strokeRehabLastBackup';
+var MAX_HISTORY_DAYS = 730;
 var EXERCISES_VERSION = 7;
 var currentData = null;
 
@@ -120,10 +122,9 @@ function saveSnapshot(data) {
       completed: ex.completed || 0
     });
   }
-  // Keep max 90 days of history
   data.history.unshift(snapshot);
-  if (data.history.length > 90) {
-    data.history = data.history.slice(0, 90);
+  if (data.history.length > MAX_HISTORY_DAYS) {
+    data.history = data.history.slice(0, MAX_HISTORY_DAYS);
   }
 }
 
@@ -614,7 +615,8 @@ function formatHistoryDate(dateStr) {
   var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate();
+  var year = d.getFullYear() === new Date().getFullYear() ? '' : ', ' + d.getFullYear();
+  return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate() + year;
 }
 
 function renderHistory(data) {
@@ -703,6 +705,222 @@ function renderHistory(data) {
       };
     })(card);
   }
+}
+
+// ── Backup and restore ──
+
+var pendingRestore = null;
+
+function countLabel(n, word) {
+  return n + ' ' + word + (n === 1 ? '' : 's');
+}
+
+function setBackupStatus(message) {
+  document.getElementById('backup-status').textContent = message;
+}
+
+function showLastBackup() {
+  var last = localStorage.getItem(LAST_BACKUP_KEY);
+  setBackupStatus(last ? 'Last backup: ' + formatHistoryDate(last) : 'No backup saved yet');
+}
+
+function markBackupSaved() {
+  localStorage.setItem(LAST_BACKUP_KEY, todayDateString());
+  showLastBackup();
+}
+
+function downloadBackup(blob, fileName) {
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  markBackupSaved();
+}
+
+function saveBackup() {
+  ensureDailyReset(currentData);
+  renderExercises(currentData);
+  renderHistory(currentData);
+
+  var fileName = 'exercise-backup-' + todayDateString() + '.json';
+  var json = JSON.stringify({ app: STORAGE_KEY, savedOn: todayDateString(), data: currentData }, null, 2);
+  var blob = new Blob([json], { type: 'application/json' });
+  var shareData = null;
+  try {
+    shareData = { files: [new File([blob], fileName, { type: 'application/json' })] };
+  } catch (e) {
+    shareData = null;
+  }
+
+  // The share sheet is the dependable way to save a file from a home screen app
+  if (shareData && navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+    navigator.share(shareData).then(markBackupSaved, function (err) {
+      if (err && err.name === 'AbortError') {
+        setBackupStatus('Backup was not saved');
+      } else {
+        downloadBackup(blob, fileName);
+      }
+    });
+  } else {
+    downloadBackup(blob, fileName);
+  }
+}
+
+function toCount(value) {
+  var n = Math.floor(Number(value));
+  return n > 0 && n < 1000 ? n : 0;
+}
+
+function cleanExercises(list) {
+  var result = [];
+  var i;
+  if (!Array.isArray(list)) return result;
+  for (i = 0; i < list.length; i++) {
+    var ex = list[i];
+    if (!ex || typeof ex.text !== 'string' || !CATEGORIES.hasOwnProperty(ex.category)) continue;
+    var item = { id: makeId() + '-' + i, text: ex.text, done: ex.done === true, category: ex.category };
+    var reps = toCount(ex.reps);
+    if (reps) {
+      item.reps = reps;
+      item.completed = Math.min(toCount(ex.completed), reps);
+      item.done = item.completed >= reps;
+    }
+    result.push(item);
+  }
+  return result;
+}
+
+// Returns usable data from a backup file, or null if it is not one of ours
+function parseBackup(text) {
+  var parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    return null;
+  }
+  if (!parsed || parsed.app !== STORAGE_KEY || !parsed.data || !Array.isArray(parsed.data.history)) return null;
+
+  var datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  if (!datePattern.test(parsed.data.lastReset)) return null;
+  var backup = {
+    lastReset: parsed.data.lastReset,
+    exercises: cleanExercises(parsed.data.exercises),
+    history: []
+  };
+  var i;
+  for (i = 0; i < parsed.data.history.length; i++) {
+    var day = parsed.data.history[i];
+    if (!day || !datePattern.test(day.date)) continue;
+    var exercises = cleanExercises(day.exercises);
+    if (exercises.length) backup.history.push({ date: day.date, exercises: exercises });
+  }
+  // The day the backup was made is not in its history yet, so add it if that day is over
+  if (backup.lastReset < todayDateString()) saveSnapshot(backup);
+  return backup;
+}
+
+// Combines two histories. If both have a day, the one with more completed wins.
+function mergeHistory(current, incoming) {
+  var byDate = {};
+  var all = current.concat(incoming);
+  var i;
+  for (i = 0; i < all.length; i++) {
+    var existing = byDate[all[i].date];
+    if (!existing || getStats(all[i]).done > getStats(existing).done) {
+      byDate[all[i].date] = all[i];
+    }
+  }
+  return Object.keys(byDate).sort().reverse().map(function (date) {
+    return byDate[date];
+  }).slice(0, MAX_HISTORY_DAYS);
+}
+
+// Uses the backup's list, keeping anything already checked off today
+function restoreList(backup) {
+  var sameDay = backup.lastReset === todayDateString();
+  return backup.exercises.map(function (item) {
+    if (!sameDay) {
+      item.done = false;
+      if (item.reps) item.completed = 0;
+    }
+    currentData.exercises.forEach(function (ex) {
+      if (ex.text !== item.text || ex.category !== item.category) return;
+      if (item.reps) {
+        item.completed = Math.min(Math.max(item.completed, ex.completed || 0), item.reps);
+        item.done = item.completed >= item.reps;
+      } else {
+        item.done = item.done || !!ex.done;
+      }
+    });
+    return item;
+  });
+}
+
+function closeRestorePanel() {
+  pendingRestore = null;
+  document.getElementById('restore-panel').className = 'restore-panel';
+}
+
+function applyRestore(includeList) {
+  if (!pendingRestore) return;
+  ensureDailyReset(currentData);
+  var next = {
+    version: currentData.version,
+    lastReset: currentData.lastReset,
+    exercises: includeList ? restoreList(pendingRestore) : currentData.exercises,
+    history: mergeHistory(currentData.history, pendingRestore.history)
+  };
+  try {
+    saveData(next);
+  } catch (e) {
+    closeRestorePanel();
+    setBackupStatus('Could not restore: not enough storage. Nothing was changed.');
+    return;
+  }
+  currentData = next;
+  closeRestorePanel();
+  renderExercises(currentData);
+  renderHistory(currentData);
+  setBackupStatus('Restored. History now has ' + countLabel(currentData.history.length, 'day') + '.');
+}
+
+function openBackupFile(file) {
+  var reader = new FileReader();
+  reader.onerror = function () { setBackupStatus('That file could not be read. Nothing was changed.'); };
+  reader.onload = function () {
+    var backup = parseBackup(String(reader.result));
+    if (!backup) {
+      closeRestorePanel();
+      setBackupStatus('That is not an exercise backup file. Nothing was changed.');
+      return;
+    }
+    pendingRestore = backup;
+    document.getElementById('restore-summary').textContent = 'Backup from ' + formatHistoryDate(backup.lastReset) +
+      ': ' + countLabel(backup.history.length, 'day') + ' of history and ' + countLabel(backup.exercises.length, 'exercise') + '.';
+    document.getElementById('restore-all').style.display = backup.exercises.length ? '' : 'none';
+    document.getElementById('restore-panel').className = 'restore-panel open';
+  };
+  reader.readAsText(file);
+}
+
+function bindBackupEvents() {
+  var fileInput = document.getElementById('restore-file');
+  // A cached older index.html may not have these controls yet
+  if (!fileInput) return;
+  document.getElementById('backup-save').onclick = saveBackup;
+  document.getElementById('backup-restore').onclick = function () { fileInput.click(); };
+  fileInput.onchange = function () {
+    if (fileInput.files && fileInput.files[0]) openBackupFile(fileInput.files[0]);
+    fileInput.value = '';
+  };
+  document.getElementById('restore-history').onclick = function () { applyRestore(false); };
+  document.getElementById('restore-all').onclick = function () { applyRestore(true); };
+  document.getElementById('restore-cancel').onclick = closeRestorePanel;
+  showLastBackup();
 }
 
 // ── Wake/visibility ──
@@ -929,6 +1147,7 @@ function init() {
   currentData = loadData();
   ensureDailyReset(currentData);
   bindEvents();
+  bindBackupEvents();
   initDragAndDrop();
   renderExercises(currentData);
 }
