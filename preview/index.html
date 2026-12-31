@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercise kiosk • Five interactive previews</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6e9e9;color:#142f38;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}button{font:inherit;font-weight:650;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none;border-radius:16px}button:focus{outline:4px solid #cd741b;outline-offset:3px}button:focus:not(:focus-visible){outline:none}button:active{transform:scale(.985)}
+nav,aside{max-width:1024px;margin:auto;padding:16px 12px;display:flex;align-items:center;flex-wrap:wrap}nav button,aside button{font-size:16px;padding:13px 15px;border-radius:10px}nav button.on,aside button{background:#183746;color:white}nav button:last-child{margin-left:auto}aside p{flex:1;line-height:1.5;margin:0 16px 0 0}aside button{margin:4px}
+main{position:relative;max-width:1024px;margin:auto;font-size:min(1vw,10.24px);font-size:clamp(5px,1vw,10.24px);background:#fffdf5;overflow:hidden;box-shadow:0 6px 28px #17304220}
+.screen{min-height:75em;display:flex;flex-direction:column;padding:4.5em 6em;position:relative}
+header,.row,.spread{display:flex;align-items:center;justify-content:space-between}header{font-size:2.55em;font-weight:550;line-height:1.4}header time{font-variant-numeric:tabular-nums;font-weight:700}
+h1,h2,p{margin:0}h1{font-size:6.4em;letter-spacing:-.044em;line-height:1.08}h2{font-size:3.6em;letter-spacing:-.025em}.sub{font-size:3.2em;margin-top:.45em;line-height:1.3}.center{align-items:center;text-align:center;display:flex;flex-direction:column;justify-content:center;flex:1}
+.primary,.secondary{font-size:3.6em;min-height:2.65em;display:block;width:100%;background:#006451;color:white;padding:.38em .6em;border-radius:.52em}.secondary{background:transparent;border:2px solid currentColor;color:inherit;font-size:2.8em}
+.actions{width:100%;max-width:63em;margin:3.6em auto 0}.actions button+button{margin-top:.62em}.art{width:32em;height:21em;display:block;margin:0 auto 1.8em}
+.day{background:#f3f6fb;color:#172f51}.day h1,.choice h1{margin:.76em 0 .52em;font-size:5.7em}.slot{background:#fff;border:2px solid #ced7e6;border-radius:2em;display:flex;align-items:center;padding:2.4em 3em;margin-bottom:1.7em;text-align:left;width:100%}.slot strong,.slot span{display:block}.slot strong{font-size:3.2em}.slot span{font-size:2.5em;font-weight:500;margin-top:.2em}.slot b{font-size:2.6em;margin-left:auto}.slot.active{background:#193f77;color:white;padding-top:3.8em;padding-bottom:3.8em;border-color:#193f77}.active b{background:#fff;color:#193f77;padding:.8em 1.3em;border-radius:.6em}.day .secondary{width:55%;margin:auto auto 0}
+.choice{background:#fff8eb}.cards{display:flex;justify-content:space-between;flex:1}.card{width:48.5%;background:#f5dda9;border-radius:2.6em;padding:2em 0;color:#242f36}.card+.card{background:#c6e4db}.card strong,.card span{display:block}.card strong{font-size:3.9em;letter-spacing:-.035em}.card span{font-size:2.45em;margin-top:.4em;font-weight:500}.choice .secondary{width:55%;margin:3em auto 0}
+.frame{background:#123e46;color:white;padding:0}.scenery{display:block;width:100%;height:48em}.frame header{position:absolute;top:3.6em;left:6%;right:6%;font-size:1em;color:#133943}.frame header time{font-size:8em;letter-spacing:-.05em}.frame header span{font-size:2.8em}.frame .spread{padding:3em 5em;flex:1}.frame h1{font-size:4.8em}.frame .sub{font-size:2.75em}.frame .actions{width:34%;margin:0}.frame .primary{background:#ffdf8d;color:#16333a}
+.mark{font-size:9em;background:#cce8d9;border-radius:50%;width:1.6em;line-height:1.6;color:#006451;margin-bottom:.35em}.practice{background:#f6f5ed}.practice h1{font-size:5.6em}.clock{font-size:8em;font-variant-numeric:tabular-nums;font-weight:600;margin:.16em auto}.practice .art{width:23em;height:15em}.practice .actions{margin-top:2em}
+.full nav,.full aside{display:none}.full main{max-width:none;font-size:1vw}.full .screen{min-height:100vh}.exit{display:none}.full .exit{display:block;position:fixed;bottom:4px;right:4px;font-size:14px;background:#fff;color:#183746;padding:12px}
+@media(max-aspect-ratio:9/10){.screen{min-height:109em;padding:6em 5em}.frame{padding:0}.frame .spread{flex-direction:column;text-align:center;justify-content:center}.frame .actions{width:80%;margin-top:4em}.cards{flex-direction:column}.card{width:100%;margin-bottom:2em;flex:1}.card .art{margin-bottom:0}.slot{min-height:18em}.primary{font-size:4.5em}.secondary{font-size:3.6em}.day .secondary,.choice .secondary{width:90%}.art{width:39em;height:26em}header{font-size:3.2em}.day h1,.choice h1{margin:1em 0}.frame .scenery{height:54em}}
+
+.choice .secondary{margin-top:.8em}
+.card:only-child{margin:auto;min-height:34em}
+@media(min-aspect-ratio:9/10){
+ .practice{padding:2em 5em}.practice .art{width:17em;height:11em;margin-bottom:1em}
+ .day h1{margin:.45em 0}.slot{padding:1.8em 3em}.slot.active{padding:3em}
+ .full main{font-size:min(1vw,1.333vh)}
+ .full .screen{min-height:100vh}
+}
+@media(max-aspect-ratio:9/10){.choice .art{width:31em;height:20em}}
+
+.left .actions{margin-left:0;width:85%;max-width:72em}
+.left.frame .spread{flex-direction:row-reverse;justify-content:space-between}
+.left.frame .actions{width:39%}
+.left.frame h1{font-size:4.1em}
+.left .actions button{font-size:3.35em;min-height:2.65em}
+.left .actions button+button{margin-top:.48em}
+.left .art{height:17em;width:26em}
+.left .practiceTitle{font-size:5.4em}
+.left .elapsed{font-size:2.8em;margin:0.55em auto}
+.left .paused{color:#126052}
+@media(max-aspect-ratio:9/10){
+ .left.frame .spread{flex-direction:column;justify-content:center}
+ .left.frame .actions,.left .actions{width:94%;margin-left:0}
+ .left .actions button{font-size:4.4em}
+}
+@media(max-width:600px){
+ nav{display:grid;grid-template-columns:1fr 1fr;padding:8px}
+ nav button{padding:12px 3px;font-size:15px;min-height:44px}
+ nav button:last-child{margin:0}
+ aside{justify-content:center;padding:8px}
+ aside p{flex-basis:100%;margin:0 0 6px;font-size:14px}
+ main,.full main{font-size:1.18vw}
+ .screen{min-height:110em}
+ .actions button,.day .secondary,.choice .secondary{min-height:46px}
+ .frame header span{font-size:2.55em}
+ .full .screen{padding-bottom:58px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .full main{font-size:1.32vh;font-size:1.32dvh}
+ .full .screen{min-height:100vh;min-height:100dvh}
+ .full .frame .spread{padding:1em 4em 2em}
+ .full .frame .actions{margin-right:16em}
+ .full .left.frame .actions{margin-right:auto}
+ .full .left.frame .spread{padding-right:14em}
+ .full .exit{font-size:12px;padding:9px}
+}
+</style>
+<nav aria-label="Compare sketches"><button>One invitation</button><button>Daily rhythm</button><button>Two choices</button><button>Picture frame</button><button>Left-hand preview</button><button id="expand">Try full view</button></nav>
+<main aria-live="polite"></main><button class="exit" onclick="toggleView()">Exit preview</button>
+<aside><p id="note"></p><button id="advance">Next reminder</button><button id="reset">Reset demo</button></aside>
+<script>
+var main=document.querySelector('main'), tabs=document.querySelectorAll('nav button');
+var notes=[
+'One familiar activity. Try Start, then Done or Rest. The reminder returns after a break.',
+'Three familiar parts of the day. Try the highlighted activity, then preview the next reminder.',
+'He chooses the activity. Tap either picture to begin. Completed choices leave the screen.',
+'A quiet clock between sessions. Try Later, then Next reminder to see the invitation return.'
+];
+var tasks=['Read aloud','Conversation','Open hand'];
+var detail=['10 minutes','Talk with someone','Relax and open your hand'];
+notes.push('Left-hand layout. Try Next reminder, then Start. Pause holds your place. Done returns to the picture after 8 seconds.');
+var returnAt=0;
+var mode=0,step=0,phase='home',task=0,done=[],deadline=0,seconds=600,playing=false;
+function button(label,action,style){
+ return '<button class="'+(style||'primary')+'" onclick="'+action+'">'+label+'</button>';
+}
+function art(id){return '<canvas class="art" data-art="'+id+'" width="640" height="420" aria-hidden="true"></canvas>'}
+function paint(canvas){
+ var g=canvas.getContext('2d'),kind=canvas.getAttribute('data-art');
+ g.scale(2,2);
+ function shape(color,points){
+  g.beginPath();g.moveTo(points[0],points[1]);
+  for(var i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
+  g.closePath();g.fillStyle=color;g.fill();
+ }
+ function ellipse(color,x,y,w,h){g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=color;g.fill()}
+ function line(color,w,points){
+  g.beginPath();g.moveTo(points[0],points[1]);g.lineCap='round';g.lineJoin='round';
+  for(var i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
+  g.strokeStyle=color;g.lineWidth=w;g.stroke();
+ }
+ function rect(color,x,y,w,h){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ if(kind==='land'){
+  var sky=g.createLinearGradient(0,0,0,420);sky.addColorStop(0,'#91c9d1');sky.addColorStop(1,'#ffe9ba');rect(sky,0,0,1000,480);
+  ellipse('#ffe39a',650,185,78,78);
+  for(var i=0;i<3;i++){
+   var x=90+i*320,y=190-i*31;
+   ellipse('#fff4d7',x,y,74,10);ellipse('#fff4d7',x+26,y-6,36,13);
+  }
+  shape('#789f93',[0,298,110,233,244,275,400,201,545,262,635,245,710,274,880,215,1000,253,1000,400,0,400]);
+  shape('#427a72',[0,298,155,260,390,313,703,279,1000,306,1000,395,0,395]);
+  rect('#78b4b7',0,320,1000,160);
+  for(i=0;i<45;i++){x=(i*137)%1000;y=330+(i*47)%145;line(x>550&&x<740?'#ffe3a0':'#a4d0c8',3,[x,y,x+15+i%7*6,y])}
+  shape('#a9ba67',[0,284,290,302,520,330,180,369,0,407]);shape('#234f49',[0,335,170,325,405,343,150,375,0,415]);
+  shape('#557f51',[1000,278,701,321,1000,348]);shape('#173f40',[1000,374,781,411,569,480,1000,480]);
+  for(i=0;i<7;i++){x=62+i*27;ellipse('#275950',x,290-i%3*8,21,29+i%3*8)}
+  shape('#fff0cf',[272,318,291,201,333,201,356,318]);shape('#cf9067',[321,208,333,201,356,318,324,318]);
+  shape('#203e43',[276,210,313,172,348,210]);rect('#254950',302,284,18,34);rect('#254950',306,243,10,15);
+  g.save();g.translate(312,206);g.rotate(.56);
+  for(i=0;i<4;i++){g.rotate(Math.PI/2);line('#1d4047',5,[0,0,0,-107]);rect('#254950',0,-105,16,68);
+   for(var j=0;j<7;j++)line('#97b1a1',1,[2,-101+j*10,13,-101+j*10])}
+  g.restore();ellipse('#d56945',312,206,8,8);
+  for(i=0;i<3;i++){x=445+i*45;y=150-i%2*23;line('#254950',4,[x,y,x+10,y+5,x+20,y-2])}
+  for(i=0;i<30;i++){x=780+i*8;y=457-i*1.8;line('#73965e',4,[x,y+25,x-8,y-10-i%4*6]);ellipse(i%2?'#ffbe65':'#ed845d',x-8,y-10-i%4*6,5,7)}
+ }else if(kind==='0'){
+  ellipse('#efbd61',160,100,93,93);ellipse('#d0b57f',160,181,139,12);
+  shape('#133c43',[24,55,152,75,165,75,296,55,285,170,168,189,151,189,35,170]);
+  shape('#31847a',[28,47,160,72,292,47,281,161,160,182,39,161]);
+  shape('#fffdf4',[41,35,97,39,138,50,160,65,160,173,126,155,54,148]);
+  shape('#f5e8cf',[279,35,223,39,182,50,160,65,160,173,194,155,266,148]);
+  for(i=0;i<5;i++){y=66+15*i;line('#64827d',4,[65,y,101,y+4,135,y+14]);line('#64827d',4,[185,y+14,216,y+4,253,y])}
+  shape('#bd4b32',[228,39,244,38,237,98,229,88,220,95]);
+ }else if(kind==='1'){
+  ellipse('#165954',122,83,100,66);shape('#165954',[58,109,48,169,112,132]);
+  ellipse('#fff9ec',207,126,90,56);shape('#fff9ec',[256,146,274,198,213,170]);
+  for(i=0;i<3;i++){ellipse('#fff9ec',83+34*i,74,8,8);ellipse('#165954',174+32*i,127,8,8)}
+ }else{
+  ellipse('#f4cd7d',160,105,100,100);
+  for(i=0;i<4;i++)line('#18534c',24,[119+i*28,123,119+i*28,[51,29,40,65][i]]);
+  line('#18534c',29,[130,157,83,95]);ellipse('#18534c',162,123,56,60);rect('#18534c',133,153,60,41);
+ }
+}
+function header(){return '<header><span>Good morning</span><time>9:30 AM</time></header>'}
+function actions(content){return '<div class="actions">'+content+'</div>'}
+function render(){
+ var html='',theme='',later=button('Later','snooze()','secondary');
+ var available=[0,1].filter(function(id){return done.indexOf(id)<0});
+ if(mode===4 && (phase==='idle'||phase==='rest')){
+  theme='frame';html='<canvas class="scenery" data-art="land" width="2000" height="960" aria-hidden="true"></canvas><header><time>'+(done.length?'9:40':phase==='rest'?'9:30':'9:00')+'</time></header><div class="spread"><div><h1>'+(done.length?'Reading done ✓':phase==='rest'?'Enjoy your break':'Good morning')+'</h1><p class="sub">'+(done.length?'Next up this afternoon.':phase==='rest'?'I’ll remind you in 30 minutes.':'Reading at 9:30')+'</p></div>'+actions(done.length?button('Undo','undo()','secondary'):button('Read aloud','start(0)'))+'</div>';
+ }else if(mode===4 && phase==='practice'){
+  theme='practice';
+  html='<div class="center">'+art(0)+'<h1 class="practiceTitle">Read aloud</h1>';
+  html+='<p class="elapsed" role="timer" aria-live="off"></p>';
+  html+=actions(button(playing?'Ⅱ &nbsp; Pause':'▶ &nbsp; Resume','pauseTimer()')+button('✓ &nbsp; Done','finish()','secondary'))+'</div>';
+ }else if(phase==='home' && (mode===0||mode===4)){
+  html=header()+'<div class="center">'+art(0)+'<h1>Read aloud</h1><p class="sub">10 minutes</p>'+actions(button('Start','start(0)')+later)+'</div>';
+ }else if(phase==='home' && mode===1){
+  theme='day';html='<header><span>Today</span><time>'+['9:30 AM','1:00 PM','5:00 PM'][step]+'</time></header><h1>'+['Morning','Afternoon','Evening'][step]+' practice</h1>';
+  [0,2,1].forEach(function(id,i){
+   var current=i===step, tag=current?'button':'div';
+   html+='<'+tag+' class="slot '+(current?'active':'')+'" '+(current?'onclick="start('+id+')"':'')+'><div><strong>'+tasks[id]+'</strong><span>'+['Morning','Afternoon','Evening'][i]+'</span></div><b>'+(done.indexOf(id)>=0?'✓ Done':current?'Start':i<step?'':'Later')+'</b></'+tag+'>';
+  });html+=later;
+ }else if(phase==='home' && mode===2){
+  theme='choice';html=header()+'<h1>What sounds good?</h1><div class="cards">';
+  available.forEach(function(id){html+=button(art(id)+'<strong>'+tasks[id]+'</strong><span>'+detail[id]+'</span>','start('+id+')','card')});
+  html+='</div>'+later;
+ }else if(mode===3 && (phase==='home'||phase==='rest')){
+  theme='frame';html='<canvas class="scenery" data-art="land" width="2000" height="960" aria-hidden="true"></canvas><header><time>9:30</time><span>Good morning</span></header><div class="spread"><div><h1>'+(phase==='home'?'Read aloud?':'Enjoy your morning')+'</h1><p class="sub">'+(phase==='home'?'10 minutes':'I’ll remind you at 10:00.')+'</p></div>'+actions(phase==='home'?button('Start','start(0)')+later:button('Read aloud','start(0)'))+'</div>';
+ }else if(phase==='practice'){
+  theme='practice';html='<div class="center">'+art(task)+'<h1>'+tasks[task]+'</h1>';
+  if(task===0)html+='<p class="sub">Read from your book.</p><div class="clock" role="timer" aria-live="off"></div>';
+  else html+='<p class="sub">'+detail[task]+'</p>';
+  html+=actions(button('Done','finish()')+(task===0?button(playing?'Pause':'Resume','pauseTimer()','secondary'):'')+button('Rest','snooze()','secondary'))+'</div>';
+ }else if(phase==='rest'){
+  html='<div class="center"><h1>Take a break</h1><p class="sub">I’ll remind you in 30 minutes.</p>'+actions(button('Back to practice','home()'))+'</div>';
+ }else{
+  var more=mode===2&&available.length;
+  html='<div class="center"><div class="mark">✓</div><h1>'+['Reading done','Conversation done','Hand practice done'][task]+'</h1><p class="sub">'+(mode===1&&step<2?'Next up this '+['afternoon','evening'][step]+'.':'Enjoy your break.')+'</p>'+actions((more?button('Another activity','home()'):'')+button('Undo','undo()','secondary'))+'</div>';
+ }
+ if(mode===4)theme+=' left';
+ main.innerHTML='<section class="screen '+theme+'">'+html+'</section>';
+ Array.prototype.forEach.call(main.querySelectorAll('canvas'),paint);
+ document.getElementById('note').textContent=notes[mode]+' Sample times. Demo only. Nothing is saved.';
+ tick();
+}
+function home(){phase='home';render()}
+function selectMode(i){
+ mode=i;step=0;done=[];playing=false;seconds=600;
+ for(var j=0;j<5;j++){tabs[j].className=j===mode?'on':'';tabs[j].setAttribute('aria-pressed',j===mode)}
+ if(mode===4){phase='idle';render()}else home();
+}
+function start(id){task=id;phase='practice';seconds=600;playing=id===0;deadline=Date.now()+600000;render()}
+function tick(){
+ if(mode===4){
+  var elapsed=main.querySelector('.elapsed');
+  if(!elapsed)return;
+  if(playing)seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  var minutes=Math.floor((600-seconds)/60);
+  elapsed.textContent=seconds===0?'10 minutes complete':playing?minutes+' of 10 minutes':'Paused';
+  elapsed.className=playing?'elapsed':'elapsed paused';
+  if(seconds===0)playing=false;
+  if(seconds===0)main.querySelector('.primary').style.display='none';
+  return;
+ }
+ var el=main.querySelector('.clock');
+ if(!el)return;
+ if(playing)seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+ el.textContent=Math.floor(seconds/60)+':'+('0'+seconds%60).slice(-2);
+ if(seconds===0&&playing){playing=false;el.textContent='Time’s up';main.querySelector('.secondary').style.display='none'}
+}
+function pauseTimer(){tick();if(seconds===0)return;playing=!playing;deadline=Date.now()+seconds*1000;render()}
+function finish(){playing=false;done.push(task);phase='done';returnAt=Date.now()+8000;render()}
+function undo(){done.pop();home()}
+var remindAt=0;
+function snooze(){playing=false;phase='rest';remindAt=Date.now()+1800000;render()}
+function advance(){
+ if(mode===4){done=[];home();return}
+ if(phase==='rest'){home();return}
+ if(mode===1&&step<2){step++;home();return}
+ if(mode===2&&done.length===1){home();return}
+ selectMode(mode);
+}
+function toggleView(){document.body.classList.toggle('full');window.scrollTo(0,0)}
+for(var i=0;i<5;i++)tabs[i].onclick=selectMode.bind(null,i);
+tabs[5].onclick=toggleView;
+document.getElementById('advance').onclick=advance;
+document.getElementById('reset').onclick=function(){selectMode(mode)};
+setInterval(function(){if(mode===4&&phase==='done'&&Date.now()>=returnAt){phase='idle';render()}else if(phase==='rest'&&Date.now()>=remindAt)home();else tick()},500);
+selectMode(4);
+</script></html>
