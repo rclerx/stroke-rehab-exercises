@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dagwijzer • Five daily exercise designs</title>
+<style>
+* { box-sizing:border-box }
+[hidden],.full .review {display:none!important}
+body {margin:0;color:#183537;background:#e9eeef;font:16px/1.36 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,select {font:inherit;color:inherit;touch-action:manipulation}
+button {border:0;background:none;cursor:pointer;font-weight:650;padding:0;min-height:44px;border-radius:12px;-webkit-tap-highlight-color:rgba(14,109,92,.15)}
+button:focus,select:focus {outline:3px solid #c76515;outline-offset:3px}
+button:focus:not(:focus-visible) {outline:none}
+button:active {filter:brightness(.94)}
+h1,h2,h3,p {margin:0}
+.sr {position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+.review,#app {max-width:1112px;margin:auto}
+.bar {padding:18px 0 12px}
+.tools,.controls,nav,.notes,.panel-top,.edit-line,.edit-actions,.daily-tools,.heading,.simple-date,.choices,.columns,.tiles,.periods,.hero,.tile-top,.line,.move,.win,.completed-list {display:flex;align-items:center;justify-content:space-between}
+.brand {font-size:24px;font-weight:750;letter-spacing:-.8px}
+.brand span {margin-left:8px;color:#526668;font-size:15px;font-weight:500;letter-spacing:0}
+.controls {font-size:14px;color:#304f51}
+.controls label {margin-right:12px}
+.controls select,.controls button {font-weight:600;min-height:44px;border:1px solid #b7c7c6;background:#fdfefe;border-radius:10px;padding:0 12px;margin-left:6px}
+.controls .focus-btn {background:#193e40;color:white;border-color:transparent}
+nav {margin-top:14px;padding:5px;background:#d9e3e4;border-radius:15px}
+.tab {display:flex;align-items:center;justify-content:center;flex:1 0 auto;padding:6px 10px;font-size:15px}
+.tab b {color:#516968;margin-right:9px}
+.tab[aria-pressed=true] {background:white;color:#124c47;box-shadow:0 2px 4px #0d37441c}
+.tab[aria-pressed=true] b {color:#17655e}
+.notes {align-items:flex-start;margin:18px auto 28px;font-size:15px;line-height:1.52}
+.notes strong {display:block;margin-bottom:3px}
+.notes div {width:58%}
+.notes p {max-width:36%;color:#435f61}
+#app {--ink:#162f33;--green:#126052;--edge:#c4d0ce;--paper:#fffdf7;--pale:#e5eddf;color:var(--ink);background:var(--paper);font-size:1vw;border-radius:20px;overflow:hidden;box-shadow:0 3px 14px #17414413}
+@media(min-width:1112px){#app{font-size:11.12px}}
+.daily {position:relative;display:flex;flex-direction:column;padding:4em 5em;min-height:67em}
+.body-area {display:flex;flex-direction:column;flex:1}
+.full #app {max-width:none;border-radius:0;font-size:1vw}
+.full .daily {min-height:100vh;min-height:100dvh}
+.full .daily {padding-top:6.5em}
+.exit-view {position:absolute;right:1.6em;top:.45em;padding:.25em .7em;border:1px solid var(--edge);font-size:16px;min-height:40px;background:#ffffffde;z-index:2}
+.heading {margin-bottom:3em;min-height:8.6em}
+h1,h2 {font-size:5.8em;letter-spacing:-.045em;line-height:1.08;font-weight:700}
+.date {font-size:2.6em;line-height:1.32;text-align:right;font-weight:620}
+.count {display:block;font-size:.82em;font-weight:500}
+.simple-date {font-size:2.65em;font-weight:650;margin-bottom:1.05em}
+.simple-date span {font-weight:500;font-size:.9em}
+.art {display:block;width:100%;height:auto}
+.daily-tools {justify-content:flex-start;margin-top:3em;flex-wrap:wrap}
+.foot-btn,.back {min-height:2.7em;font-size:2.4em;padding:.48em 1.05em;border:2px solid var(--edge);border-radius:.62em;background:#ffffffa8;margin-right:.75em}
+.foot-btn:last-child {margin-right:0}
+.foot-btn span {font-weight:500;margin-right:.15em}
+.all-btn {border-color:var(--ink);color:var(--ink)}
+.box {position:relative;border-radius:30%;border:2.5px solid #5f7775;width:4.3em;height:4.3em;flex:0 0 4.3em;background:white;display:inline-block}
+.ticked {background:var(--green);border-color:var(--green)}
+.ticked:before {content:'';position:absolute;width:48%;height:24%;border-bottom:.41em solid white;border-left:.41em solid white;left:20%;top:26%;transform:rotate(-45deg)}
+.tag {display:inline-flex;align-items:center;justify-content:center;color:#345b59;background:#ebf1eb;font-size:2.1em;line-height:1.15;font-weight:650;padding:.36em .7em;border-radius:2em;white-space:nowrap;margin-left:auto}
+.tag.now {color:white;background:var(--green)}
+.checked {color:#355e56}
+.later-hint {margin-top:1em;font-size:2em}
+.small,small {display:block;font-size:.7em;letter-spacing:-.01em;font-weight:500;margin-top:.13em;line-height:1.25}
+#app.variant-A {--ink:#302e27;--paper:#fffaf0;--edge:#cfc6b4;--green:#266556}
+.variant-A .heading h1 {font-family:Georgia,serif;font-weight:500;font-size:6.4em}
+.paper {display:flex;flex:1;flex-direction:column;border-top:.3em solid #433c31}
+.line {text-align:left;flex:1;min-height:12em;padding:1.2em 2em;border-bottom:2px solid #d9d1bc;border-radius:0;justify-content:flex-start}
+.line .box,.move .box,.choice .box {margin-right:2.2em}
+.row-name {font-size:3.45em;letter-spacing:-.03em;line-height:1.14}
+.line.chosen {background:#ffefbc;box-shadow:inset .55em 0 #b77215}
+.line .tag.now {background:#814615}
+.line.checked .row-name {font-weight:500}
+#app.variant-B {--paper:#fbfcf5;--ink:#103e3b;--green:#106457}
+.hero {border-radius:3em;flex:1;background:#d9efe7;padding:3.1em 3.6em;position:relative}
+.hero-text {position:relative;z-index:1;width:57%}
+.hero .art {width:44%;margin-left:-1%}
+.hero-text p {font-size:2.65em;font-weight:620}
+.hero h1 {font-size:5.5em;line-height:1.18;margin:.15em 0 .12em}
+.detail {font-size:2.8em}
+.main-action {display:flex;justify-content:center;align-items:center;color:white;background:var(--green);font-size:3em;padding:.55em .9em;border-radius:.57em;min-height:2.75em;margin-top:.88em;width:91%}
+.main-action .box {font-size:.24em;margin-right:1em;border:0}
+.main-action .ticked:before {border-width:.55em;top:18%}
+.choices {margin-top:2em}
+.choice {width:49%;border:2px solid var(--edge);background:white;display:flex;align-items:center;text-align:left;padding:1.65em 2em;min-height:10.7em;border-radius:1.7em}
+.choice>span:last-child {font-size:2.7em;letter-spacing:-.025em}
+.choice.checked {background:#eaf3e8;border-color:transparent}
+.choice .box {border-radius:50%}
+.spot-rest {display:flex;flex-direction:column;flex:1}
+#app.variant-C {--paper:#f2f6fa;--ink:#142d52;--edge:#bfcde1;--green:#255491}
+.periods {align-items:stretch;flex:1}
+.period {width:32%;border-radius:2em;background:#fff;display:flex;flex-direction:column;padding:1.9em 1.6em;border:2px solid #d6e0ec}
+.period.present {color:#fff;background:#183d70;border-color:#183d70}
+.period-name {display:flex;flex-direction:column;align-items:center;margin:0 0 1.8em}
+.period-name .art {width:15em}
+.period h2 {font-size:3.15em;margin-top:.32em;letter-spacing:-.025em}
+.period-btn {display:flex;align-items:center;flex-wrap:wrap;padding:1.15em 1em;width:100%;background:#edf2f7;text-align:left;border-radius:1.25em;min-height:8em;color:#1a385d}
+.period-btn.current {background:#ffdf90}
+.period-btn+.period-btn {margin-top:1.05em}
+.period-btn .box {font-size:.76em;margin-right:1.35em}
+.period-btn>span:nth-child(2) {font-size:2.1em;letter-spacing:-.03em}
+.period-btn .tag {font-size:1.65em;margin:.22em 0 .1em .5em}
+.period-btn.checked {background:#e2f0eb;color:#255548}
+.period-btn.checked .box {background:#24644e;border-color:#24644e}
+#app.variant-D {--paper:#fffaf3;--ink:#233532;--edge:#cec9b9}
+.tiles {flex:1;align-items:stretch}
+.tile {display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid transparent;border-radius:2em;width:32%;padding:1.7em 1.25em 2.6em}
+.tile .art {width:100%;margin:1.2em auto 2em}
+.tile-top {width:100%;min-height:4.5em}
+.tile strong {font-size:2.78em;letter-spacing:-.04em;font-weight:700}
+.tile small {font-size:2.12em}
+.art-read {background:#f8e2b9}
+.art-hand {background:#f7d6c1}
+.art-walk {background:#c8e5ee}
+.art-chat {background:#d2e9df}
+.art-bike {background:#cfe3cf}
+.tile.checked {background:#e0eee0}
+.tile.selected {border-color:var(--green)}
+#app.variant-E {--paper:#fafbf8;--ink:#183a3e;--edge:#c4d3cc}
+.columns {align-items:stretch;flex:1}
+.columns>div {border-radius:2em;width:49%;padding:2.3em 2.2em}
+.columns h1,.columns h2 {font-size:3.9em;letter-spacing:-.035em;margin:0 0 .62em .15em}
+.todo {background:#f8e9cf}
+.done {background:#d9ebe0}
+.move {display:flex;align-items:center;justify-content:flex-start;width:100%;text-align:left;min-height:8.7em;border-radius:1.32em;padding:1.35em;background:#ffffffeb;border:2px solid transparent}
+.move+.move {margin-top:1.15em}
+.move>span:nth-child(2) {font-size:2.53em;line-height:1.22;letter-spacing:-.03em}
+.move .box {font-size:.85em;margin-right:1.5em}
+.move .tag {font-size:1.81em}
+.move.current {border-color:#91510b}
+.move.current .tag {background:#874814}
+.empty {font-size:2.45em;line-height:1.43;max-width:14em}
+.win {justify-content:flex-start;background:#e4f0e5;padding:2.6em;margin-bottom:2em;border-radius:2.4em;flex:1}
+.win>.art {width:39%;margin-right:4%}
+.win h1 {font-size:5.5em;color:#164a40}
+.win p {font-size:3.1em;line-height:1.3;margin-top:.4em;color:#164a40}
+.completed-list {flex-wrap:wrap}
+.complete-item {display:flex;align-items:center;text-align:left;font-size:2.45em;padding:.6em .2em}
+.complete-item .box {font-size:.32em;margin-right:1.5em}
+.modal {overflow:hidden}
+#overlay {position:fixed;z-index:10;inset:0;top:0;right:0;bottom:0;left:0;background:#0e222a70;display:flex;align-items:center;justify-content:center;padding:16px;--green:#156253}
+.sheet {background:#fffcf6;width:100%;max-width:745px;max-height:96%;border-radius:24px;display:flex;flex-direction:column;box-shadow:0 15px 90px #06201b40;overflow:hidden;font-size:22px}
+.panel-top {padding:20px 24px;justify-content:flex-start;border-bottom:1px solid #dddccf}
+.back {font-size:20px;border:2px solid #275956;background:white}
+.panel-top h2 {font-size:1.3em;letter-spacing:-.025em}
+.panel-body {overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 24px 24px}
+.panel-body h3 {font-size:1em;color:#436461;margin:1.2em 0 .5em}
+.panel-body p {margin:1em 0}
+.edit-line {padding:10px 0;min-height:78px;border-top:1px solid #e0e1d6;font-weight:620;letter-spacing:-.015em}
+.edit-actions {margin-left:10px}
+.record,.adjust,.already {display:flex;justify-content:center;align-items:center;font-size:.93em;min-height:54px;min-width:5.5em;padding:0 15px;border-radius:13px;color:#fff;background:var(--green)}
+.adjust {font-size:30px;color:var(--green);border:2px solid #a8bcb4;min-width:56px;background:#fff;margin-right:10px}
+.already {color:var(--green);background:#e5f0e5}
+.already .box {font-size:.21em;margin-right:1em}
+@media(max-width:1135px) {
+  .review {padding-left:14px;padding-right:14px}
+  #app {border-radius:0}
+}
+@media(min-aspect-ratio:10/9) and (min-width:801px) {
+  .full #app {font-size:min(1vw,1.37vh)}
+  .full .body-area,.full .daily-tools,.full .simple-date {width:100%;max-width:94em;margin-left:auto;margin-right:auto}
+  .full .simple-date {max-width:35.47em}
+}
+@media(max-width:945px) {
+  .brand span {display:none}
+  .tab {font-size:14px;padding:5px}
+  .tab b {margin-right:5px}
+  .controls label {margin-right:6px}
+}
+@media(max-width:800px) {
+  .bar {padding:9px}
+  .tools {flex-wrap:wrap}
+  .brand {display:none}
+  .controls {width:100%;justify-content:center}
+  .controls button,.controls select {padding:0 9px}
+  nav {margin-top:7px}
+  .tab {flex:1;min-width:0;line-height:1.15}
+  .tab b {display:none}
+  .notes {font-size:14px}
+}
+@media(max-aspect-ratio:9/10) {
+  #app,.full #app {font-size:1.14vw}
+  .daily {padding:5em 4.2em;min-height:101em}
+  .full .daily {padding-top:9em}
+  .daily-tools {margin-top:4em}
+  .foot-btn {font-size:2.85em}
+  .heading {margin-bottom:4em;min-height:10em}
+  h1 {font-size:6.2em}
+  .date {font-size:2.85em}
+  .row-name {font-size:4.1em}
+  .line {padding:2.2em 2em;min-height:16em}
+  .tag {font-size:2.6em}
+  .box {font-size:1.22em}
+  .hero {flex-direction:column-reverse;justify-content:center;text-align:center}
+  .hero-text {width:100%}
+  .hero .art {width:49%;margin:0 auto 1em}
+  .hero-text p {font-size:3.1em}
+  .hero h1 {font-size:6.4em}
+  .main-action {margin:.6em auto 0;font-size:3.6em;width:86%}
+  .choice {min-height:13em;padding:2em 1.5em}
+  .choice .box {margin-right:1em}
+  .choice>span:last-child {font-size:3em}
+  .periods,.tiles {flex-direction:column}
+  .period {width:100%;flex:1;flex-direction:row;align-items:center;padding:2em 3em}
+  .period+.period,.tile+.tile {margin-top:1.7em}
+  .period-name {width:31%;margin:0 5% 0 0}
+  .period-name .art {width:12em}
+  .period-list {flex:1}
+  .period-btn {min-height:8.5em;padding:1em 1.4em}
+  .period-btn .box {font-size:1em}
+  .period-btn>span:nth-child(2) {font-size:2.85em}
+  .period-btn .tag {font-size:2.2em;margin-left:auto}
+  .tile {width:100%;display:grid;grid-template-columns:12% 31% 57%;grid-template-rows:1fr 1fr;justify-items:start;padding:2.4em 2em;text-align:left;flex:1}
+  .tile-top {grid-row:1/3;grid-column:1;flex-direction:column}
+  .tile-top .tag {font-size:2.1em;margin:1em auto 0}
+  .tile .art {grid-row:1/3;grid-column:2;margin:0;width:91%}
+  .tile strong {grid-row:1;grid-column:3;align-self:end;font-size:3.85em}
+  .tile small {grid-row:2;grid-column:3;align-self:start;font-size:2.95em}
+  .columns {flex-direction:column}
+  .columns>div {width:100%;padding:2.8em}
+  .columns h1,.columns h2 {font-size:4.4em;margin-bottom:.38em}
+  .columns .todo {flex:1}
+  .columns .done {margin-top:2em;flex:1}
+  .move {padding:1.45em 1.6em;min-height:10em}
+  .move .box {font-size:1.05em}
+  .move>span:nth-child(2) {font-size:3.3em}
+  .move .tag {font-size:2.45em}
+  .win {flex-direction:column;justify-content:center;text-align:center}
+  .win .art {width:65%;margin:0 auto 3em}
+  .completed-list {flex-direction:column;align-items:flex-start}
+  .complete-item {font-size:3.3em}
+}
+@media(max-width:600px) {
+  .controls {font-size:0;justify-content:space-between}
+  .controls select,.controls button {margin:0;padding:0 6px;font-size:14px;min-height:44px}
+  .controls label {margin:0}
+  .controls select {max-width:30vw}
+  .tab b {display:block;margin:0;font-size:16px}
+  .tab span {display:none}
+  .notes {display:block;margin:12px auto 16px}
+  .notes div,.notes p {width:auto;max-width:100%;margin:0 auto 10px}
+  .sheet {font-size:17px}
+  #overlay {padding:6px}
+  .panel-top {padding:10px}
+  .panel-top h2 {font-size:20px}
+  .panel-body {padding:0 12px 16px}
+  .edit-actions {margin-left:3px}
+  .edit-line {min-height:63px;padding:6px 0;font-size:16px}
+  .adjust,.record,.already {padding:0 7px;min-height:46px}
+  .adjust {min-width:44px;margin-right:5px}
+  .back {font-size:17px}
+  .foot-btn {min-height:46px;font-size:14px;letter-spacing:-.015em;margin-right:6px;padding:.3em .56em}
+  .full .daily {padding-top:55px}
+  .exit-view {right:10px}
+  .date,.simple-date {font-size:3.6em}
+  .tag {font-size:2.95em}
+  .daily {min-height:108em}
+  .row-name {font-size:4.55em}
+  .hero .art {width:58%}
+  .hero-text p,.detail {font-size:3.65em}
+  .hero h1 {font-size:7.3em}
+  .main-action {font-size:4.3em;min-height:50px}
+  .choice {min-height:62px}
+  .choice .box {font-size:.92em}
+  .choice>span:last-child {font-size:3.3em}
+  small {font-size:.77em}
+  .period-btn {min-height:44px}
+  .period-btn>span:nth-child(2) {font-size:3.1em}
+  .period-btn .tag {font-size:2.4em}
+  .tile {padding:2.4em 1.7em;border-width:3px}
+  .tile strong {font-size:4.25em}
+  .tile small {font-size:3.3em}
+  .tile-top .tag {font-size:2.55em}
+  .move {min-height:49px}
+  .move>span:nth-child(2) {font-size:3.9em}
+  .move .tag {font-size:2.9em}
+  .complete-item,.win p {font-size:4.1em}
+  .later-hint,.empty {font-size:3.3em}
+}
+@media(max-width:365px){
+  .controls select,.controls button {font-size:12px;padding:0 4px}
+  .foot-btn {font-size:12px}
+  .edit-line {font-size:14px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .full #app {font-size:1vw}
+  .full .daily {padding:10px 3em 9px;min-height:100vh;min-height:100dvh}
+  .full .heading,.full .simple-date {padding-right:94px;min-height:44px;margin-bottom:6px}
+  .full .heading h1 {font-size:4.3em}
+  .full .date {font-size:2.2em;display:flex}
+  .full .count {font-size:1em;margin-left:1em}
+  .full .simple-date {font-size:2.35em;max-width:none}
+  .exit-view {font-size:14px;right:10px;top:9px}
+  .full .daily-tools {margin-top:8px}
+  .full .foot-btn {font-size:16px;min-height:44px}
+  .full .line {min-height:54px;padding:6px 10px}
+  .full .row-name {font-size:2.9em}
+  .full .hero {padding:1.5em 3em}
+  .full .hero .art {width:29%}
+  .full .hero h1 {font-size:4.4em}
+  .full .hero-text p,.full .detail {font-size:2.3em}
+  .full .main-action {min-height:44px;margin-top:.4em;padding:.35em;font-size:2.6em}
+  .full .choices {margin-top:6px}
+  .full .choice {min-height:48px;padding:.5em 2em}
+  .full .choice>span:last-child {font-size:2.35em}
+  .full .period {padding:1em}
+  .full .period-name {flex-direction:row;margin-bottom:5px}
+  .full .period-name .art {width:8em}
+  .full .period h2 {margin:0;font-size:2.6em}
+  .full .period-btn {min-height:46px;padding:.3em .7em}
+  .full .period-btn+.period-btn {margin-top:.65em}
+  .full .tile {padding:1em 0}
+  .full .tile-top {padding:0 1.5em;min-height:3em}
+  .full .tile .art {width:70%;margin:0 auto .6em}
+  .full .tile strong {font-size:2.65em}
+  .full .columns>div {padding:1em 1.6em}
+  .full .columns h1,.full .columns h2 {font-size:2.95em;margin:.1em 0 .35em}
+  .full .move {min-height:45px;padding:.5em 1em}
+  .full .move+.move {margin-top:5px}
+  .full .move>span:nth-child(2) {font-size:2.2em}
+  .full .win {padding:1em;margin-bottom:0}
+  .full .win .art {width:28%}
+  .full .win h1 {font-size:4em}
+  .full .win p {font-size:2.6em}
+}
+
+</style>
+</head>
+<body>
+<header class="review bar">
+  <div class="tools">
+    <div class="brand">Dagwijzer <span>Design review</span></div>
+    <div class="controls">
+      <label>Day<select id="day"><option value="wed">Wednesday</option><option value="thu">Thursday</option></select></label>
+      <label>Progress<select id="stage"><option value="start">Start</option><option value="mid" selected>Partway</option><option value="done">Finished</option></select></label>
+      <button data-act="reset" class="reset">Reset</button>
+      <button data-act="focus" class="focus-btn">Full view</button>
+    </div>
+  </div>
+  <nav id="tabs" aria-label="Choose a design"></nav>
+</header>
+<main id="app" lang="nl" aria-label="Dagwijzer"></main>
+<div class="review notes">
+  <div id="analysis"></div>
+  <p>Sample days only. Switch designs to compare the same checkmarks. Reset restores the selected example. Reloading clears changes.</p>
+</div>
+<div id="overlay" lang="nl" hidden></div>
+<div role="status" lang="nl" class="sr" id="announce"></div>
+<script>
+'use strict';
+// Original illustrations. All scenes share a 400 by 280 drawing area.
+function illustration(name, className) {
+  return '<canvas aria-hidden="true" class="' + (className || 'art') +
+    '" width="800" height="560" data-scene="' + name + '"></canvas>';
+}
+function drawScene(canvas) {
+  const ctx = canvas.getContext('2d');
+  const scene = canvas.dataset.scene;
+  const ink = '#163e45', red = '#cc5138', gold = '#ffbe53', cream = '#fffae9';
+  ctx.scale(2, 2);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  function fill(color, path) {
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(path));
+  }
+  function stroke(color, width, path) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke(new Path2D(path));
+  }
+  function disk(color, x, y, radius, height) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius, height || radius, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function rect(color, x, y, w, h) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  function local(x, y, scale, render) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    render();
+    ctx.restore();
+  }
+  function cloud(x, y, size) {
+    local(x, y, size, function () {
+      fill(cream, 'M0 0 Q2 -12 19 -10 C25 -36 55 -37 62 -15 Q81 -21 90 -6 Q98 -6 105 0Z');
+    });
+  }
+  function birds(x,y) {
+    local(x, y, 1, function () {
+      stroke(ink, 3, 'M0 0 Q9 -2 13 6 Q16 -2 25 -4 M37 16 Q43 14 47 20 Q49 14 55 13');
+    });
+  }
+  function mill(x, y, scale) {
+    local(x, y, scale, function () {
+      fill('#fff1ce', 'M-15 4 L15 4 L28 100 H-28Z');
+      fill('#ce8057', 'M8 4 H15 L28 100 H13Z');
+      fill(ink,'M-22 6 L0 -19 L22 6Z M-6 100 V77 Q0 70 6 77 V100Z');
+      rect(ink,-4,39,8,12);
+      ctx.rotate(.55);
+      for (let i=0; i<4; i++) {
+        ctx.rotate(Math.PI/2);
+        rect(ink,-2,-73,4,74);
+        rect('#225057',2,-72,11,45);
+        for (let j=0;j<6;j++) rect('#8fafa1',2,-69+7*j,10,1);
+      }
+      disk(red,0,0,6);
+    });
+  }
+  function flowers(x, y, count) {
+    for (let i=0; i<count; i++) {
+      local(x+14*i, y+6*Math.sin(2*i), .7+(i%3)*.15, function () {
+        stroke('#437447',3,'M0 22 L-4 0 M0 22 L7 8');
+        fill(i%2?gold:'#ea6746','M-11 -8 Q-3 -4 2 -10 Q3 4 -5 4 Q-11 2 -11 -8');
+      });
+    }
+  }
+  function landscape() {
+    disk('#a4d8df',202,153,181,126);
+    ctx.save();
+    ctx.clip();
+    disk('#ffda83',274,90,44);
+    cloud(48,86,.85);
+    cloud(282,112,.9);
+    birds(177,67);
+    fill('#68a589','M0 147 Q75 101 167 151 T410 133 V280 H0Z');
+    for(let i=0;i<5;i++) disk('#387463',75+i*18,152,17,31-i%2*11);
+    rect('#71b6c1',0,164,400,120);
+    stroke('#d5eee5',3,'M60 177 H108 M144 185 H194 M275 174 H329 M256 190 H280');
+    fill('#b4c969','M0 165 Q195 168 400 152 L400 169 H0Z');
+    mill(275,105,.58);
+    fill('#709e5f','M0 205 Q160 164 410 199 V280 H0Z');
+    fill('#ffdc99','M226 183 Q155 194 218 212 Q279 238 138 290 H270 Q340 237 252 207 Q174 192 238 183Z');
+    fill('#255e4e','M0 202 Q98 191 172 275 H0Z M274 276 Q322 206 410 201 V280Z');
+    flowers(70,214,7);
+    flowers(315,221,4);
+    ctx.restore();
+  }
+  function walker() {
+    local(177,102,.87,function () {
+      disk('#163e4533',0,157,51,6);
+      stroke(ink,13,'M-2 84 L16 116 L30 151 M-3 86 L-23 128 L-46 149');
+      stroke('#102f32',10,'M29 153 H44 M-46 150 L-37 157');
+      stroke('#e6a16e',11,'M0 40 L27 74 L53 63');
+      stroke('#aa3d2d',17,'M0 40 L22 69');
+      fill('#df5937','M-18 92 L-11 44 Q-8 28 9 31 Q20 33 17 49 L11 92Z');
+      stroke('#e6a16e',11,'M-32 65 L-34 98');
+      stroke('#f67a47',18,'M-2 42 L-31 66 L-32 76');
+      rect('#c77952',0,17,11,17);
+      disk('#e7a071',9,12,13,16);
+      fill('#f6f1db','M-5 18 Q-15 -9 8 -9 Q20 -10 24 1 Q12 -1 6 10 Q1 8 -1 19Z');
+      stroke(ink,2,'M12 8 H25 M15 9 Q17 18 21 10');
+    });
+  }
+  function book() {
+    disk('#f4b95d',196,134,114);
+    disk('#b65c3926',203,237,167,16);
+    fill(ink,'M36 69 L200 94 L365 69 L344 221 L200 245 L55 221Z');
+    fill('#2d887e','M36 60 L200 90 L365 60 L341 212 L200 235 L59 212Z');
+    fill('#fffef1','M56 45 Q158 45 200 86 V222 Q159 198 70 195Z');
+    fill('#f8e8c2','M344 45 Q249 45 200 86 V222 Q240 198 330 195Z');
+    stroke('#dfbf85',3,'M200 88 V220');
+    for(let i=0;i<6;i++){
+      local(0,i*17,1,function(){
+        stroke('#729693',4,'M89 82 Q134 83 171 98 M228 98 Q266 82 309 82');
+      });
+    }
+    fill(red,'M272 52 L297 48 L289 138 L278 124 L263 140Z');
+  }
+  function hand() {
+    disk('#f4bf54',205,139,122);
+    disk('#d6923d',206,240,72,10);
+    fill('#e99b62','M147 223 Q130 191 104 158 L79 121 Q76 95 98 104 L130 135 L123 55 Q127 31 148 41 L164 109 L163 29 Q170 8 189 28 L197 101 L207 31 Q226 13 235 38 L231 110 L253 61 Q273 42 280 69 L266 148 Q263 197 239 226Z');
+    fill('#f5b780','M150 220 Q126 172 80 121 Q79 98 98 107 L143 151 Q188 120 252 139 Q254 182 223 220Z');
+    stroke('#b8603b',4,'M135 143 Q184 151 179 193 M189 143 Q212 130 238 135');
+    fill('#116c65','M140 212 L243 211 L254 263 H138Z');
+    stroke('#66b9a1',5,'M141 226 H246');
+    stroke(ink,5,'M76 45 L95 66 M49 76 L79 85 M303 92 L329 72 M310 112 L343 112');
+  }
+  function bike() {
+    disk('#8bc4b2',198,138,125);
+    disk('#30515130',201,231,170,14);
+    [98,302].forEach(function(x){
+      disk(cream,x,167,61);
+      for(let j=0;j<10;j++){
+        local(x,167,1,function(){ctx.rotate(j*Math.PI/5);rect('#b0cec5',0,0,2,59)});
+      }
+      stroke(ink,10,'M'+(x-62)+' 167 a62 62 0 1 0 124 0 a62 62 0 1 0 -124 0');
+    });
+    stroke('#c74427',10,'M98 167 L158 85 L203 167 H98 M203 167 L264 87 L302 167 M161 85 L264 87');
+    stroke(ink,8,'M158 85 L147 61 M264 87 L250 50 H282 M203 167 L215 187 H230');
+    stroke(ink,15,'M128 59 L166 57 M275 49 H294');
+    disk(ink,203,167,15);disk(cream,203,167,6);
+    fill('#c67a43','M269 70 H333 L324 109 H281Z');
+    stroke('#ffe4a6',4,'M282 82 H324 M285 94 H319');
+  }
+  function talk() {
+    disk('#7bb9b2',200,140,119);
+    fill('#144d51','M43 108 Q47 27 157 30 Q272 28 275 104 Q274 186 144 185 L72 218 L84 166 Q43 150 43 108');
+    fill(cream,'M145 172 Q145 106 253 105 Q359 105 359 172 Q360 213 318 228 L328 260 L268 236 Q145 236 145 172');
+    for(let i=0;i<3;i++)disk(cream,111+i*40,88,9);
+    [19,42,62,31,50,20].forEach(function(h,i){
+      local(201+21*i,170,1,function(){stroke('#196360',10,'M0 '+(-h/2)+' V'+h/2)});
+    });
+  }
+  function rowing() {
+    disk('#ffbe63',199,119,101);
+    birds(120,57);
+    fill('#629aa7','M16 181 Q190 167 384 181 Q348 259 200 259 Q51 255 16 181');
+    fill('#b8472d','M18 154 Q205 171 383 154 Q356 195 321 197 H78 Q39 191 18 154');
+    stroke(ink,13,'M117 155 L156 131 L192 155 L224 103');
+    disk('#ac573e',232,82,17);
+    stroke(ink,14,'M219 75 Q232 52 254 77');
+    stroke('#21786f',27,'M198 146 L218 110');
+    stroke('#c77245',12,'M216 116 L193 131 H152');
+    stroke(ink,6,'M146 129 L314 221');
+    stroke('#ffebc0',17,'M283 204 L320 224');
+    stroke(cream,3,'M80 212 H179 M177 231 H226');
+  }
+  function sky(phase) {
+    const night=phase==='evening';
+    disk(night?'#203864':phase==='morning'?'#ffdf9b':'#b2dfef',200,140,134);
+    ctx.save();ctx.clip();
+    if(night) {
+      disk('#ffdf9b',202,103,67);
+      disk('#203864',234,79,59);
+      fill(cream,'M114 64 L118 79 L133 82 L118 86 L114 101 L110 86 L95 82 L110 79Z');
+      disk(cream,271,131,5);disk(cream,256,53,5);
+    } else {
+      disk('#f29b2e',201,phase==='morning'?158:119,67);
+      cloud(198,143,1.3);
+    }
+    fill(night?'#6473a7':'#689e89','M39 181 Q128 128 234 182 T385 161 V300 H40Z');
+    fill(night?'#414f79':'#225b5d','M31 215 Q220 229 358 149 V280 H31Z');
+    ctx.restore();
+  }
+  if(scene==='walk'){landscape();walker()}
+  if(scene==='read')book();
+  if(scene==='hand')hand();
+  if(scene==='bike')bike();
+  if(scene==='chat')talk();
+  if(scene==='row')rowing();
+  if(['morning','afternoon','evening'].includes(scene))sky(scene);
+  if(scene==='win'){landscape();flowers(151,225,8)}
+}
+
+const activities = {
+  read: {name:'Hardop lezen', detail:'10 minuten'},
+  walk: {name:'Wandelen', detail:'20 minuten'},
+  hand: {name:'Handoefeningen', detail:'3 keer per dag'},
+  chat: {name:'ChatGPT', detail:'Oefenen met je tutor'},
+  bike: {name:'Fietsen', detail:'Op de fiets'},
+  row:  {name:'Roeien', detail:'Op de roeitrainer'}
+};
+const days = {
+  wed: {name:'Woensdag', main:['read','walk','hand'], extra:['bike','chat','row']},
+  thu: {name:'Donderdag', main:['bike','chat','hand'], extra:['read','walk','row']}
+};
+const designs = [
+  {id:'A',name:'Mijn dag', title:'A familiar checklist', view:checklist,
+    reason:'All three priorities stay in place. Tap a row to check it off. Familiar positions help with catching up, but he still has to scan a list.'},
+  {id:'B',name:'Wat nu?', title:'One suggestion at a time', view:spotlight,
+    reason:'The next activity gets the most space. Tap a smaller activity to bring it forward. This makes the next step clear, but checking off several things takes more taps.'},
+  {id:'C',name:'Mijn dagritme', title:'A rhythm for the day', view:rhythm,
+    reason:'Each part of the day has its own hand-practice checkmark. This shows which session he logged, but a routine tied to time may feel less flexible.'},
+  {id:'D',name:'Mijn activiteiten',title:'Choose by picture',view:tiles,
+    reason:'Pick a large picture to record an activity. Pictures can be faster to recognize, but a row of choices can compete with the suggestion.'},
+  {id:'E',name:'Gedaan & nog te doen',title:'See what changed',view:columns,
+    reason:'Each check moves work from the left to the right. A partially completed activity appears on both sides, which makes progress visible but can be confusing.'}
+];
+const app = document.getElementById('app');
+const overlay = document.getElementById('overlay');
+const dayField = document.getElementById('day');
+const stageField = document.getElementById('stage');
+const byDay = {};
+let design = 1;
+let day = days.wed;
+let state;
+let preview = null;
+let panel = null;
+let returnFocus = null;
+let reviewScroll = 0;
+
+// Each hand session has its own checkmark, including when logged out of order.
+function steps() {
+  return [day.main[0], 'hand1', day.main[1], 'hand2', 'hand3'];
+}
+function activity(step) {
+  return step && step.indexOf('hand') === 0 ? 'hand' : step;
+}
+function sessions(id) {
+  return id === 'hand' ? ['hand1','hand2','hand3'] : [id];
+}
+function checked(step) { return state.done.includes(step); }
+function count(id) { return sessions(id).filter(checked).length; }
+function complete(id) { return sessions(id).every(checked); }
+function finished() { return day.main.every(complete); }
+function openStep(id) { return sessions(id).find(step => !checked(step)); }
+function suggestion() {
+  return steps().find(step => !checked(step) && !state.later.includes(activity(step)));
+}
+function description(id) {
+  if (id==='hand') return count(id)+' van 3 keer';
+  return complete(id) ? 'Gedaan' : activities[id].detail;
+}
+function status(id) {
+  if(complete(id)) return 'Gedaan';
+  if (state.later.includes(id)) return 'Straks';
+  return activity(suggestion()) === id ? 'Nu' : '';
+}
+function selectDay(reset) {
+  day = days[dayField.value];
+  if (reset || !byDay[dayField.value]) {
+    const stage = stageField.value;
+    const done = steps().slice(0, {start:0,mid:2,done:5}[stage]);
+    byDay[dayField.value] = {stage,done,later:[],history:[]};
+  }
+  state=byDay[dayField.value];
+  stageField.value=state.stage;
+  preview=null;
+  render();
+}
+function button(action, label, style, value, accessible) {
+  return '<button type="button" class="'+style+'" data-act="'+action+'" data-value="'+(value||'')+'"'+
+    (accessible?' aria-label="'+accessible+'"':'')+'>'+label+'</button>';
+}
+function mark(done) {
+  return '<span aria-hidden="true" class="box '+(done?'ticked':'')+'"></span>';
+}
+function tag(text) {
+  return text ? '<span class="tag '+(text==='Nu'?'now':'')+'">'+text+'</span>' : '';
+}
+function actionName(id) {
+  return activities[id].name + (complete(id)?' wijzigen':id==='hand'?', één keer afvinken': ' afvinken');
+}
+function summary() {
+  if(finished()) return 'Alles gedaan';
+  if(!suggestion()) return 'De rest voor straks';
+  return day.main.filter(complete).length+' van 3 gedaan';
+}
+function heading(title) {
+  return '<div class="heading"><h1>'+title+'</h1><div class="date">'+day.name+
+    '<span class="count">'+summary()+'</span></div></div>';
+}
+function row(id) {
+  const label = activities[id].name;
+  const sub = id==='hand' || !complete(id) ? description(id) : '';
+  return button('log',mark(complete(id))+'<span class="row-name">'+label+
+    (sub?'<small>'+sub+'</small>':'')+'</span>'+tag(status(id)),
+    'line '+(status(id)==='Nu'?'chosen':'')+(complete(id)?' checked':''),id,actionName(id));
+}
+function checklist() {
+  return heading('Mijn dag')+'<div class="paper">'+day.main.map(row).join('')+'</div>';
+}
+function spotlight() {
+  const id=preview || activity(suggestion());
+  if (!id) {
+    return '<div class="spot-rest">'+day.main.map(row).join('')+'</div>';
+  }
+  const other = day.main.filter(item => item!==id);
+  const choices = other.map(item => {
+    const sub = item==='hand'?description(item):status(item) || activities[item].detail;
+    return button(complete(item)?'correct':'choose',
+      mark(complete(item))+'<span>'+activities[item].name+'<small>'+sub+'</small></span>',
+      'choice'+(complete(item)?' checked':''),item);
+  }).join('');
+  const label=id==='hand'?'1 keer afvinken':'Afvinken';
+  const periods={hand1:'Voor de ochtend',hand2:'Voor de middag',hand3:'Voor de avond'};
+  const date=id==='hand'?periods[openStep(id)]:preview?'Jouw keuze':'Wat nu?';
+  return '<div class="hero"><div class="hero-text"><p>'+date+'</p><h1>'+activities[id].name+'</h1>'+
+    '<div class="detail">'+description(id)+'</div>'+
+    button('log',mark(true)+label,'main-action',id,actionName(id))+
+    '</div>'+illustration(id)+'</div><div class="choices">'+choices+'</div>';
+}
+function rhythm() {
+  const periods = ['Ochtend','Middag','Avond'];
+  const icons = ['morning','afternoon','evening'];
+  const groups = [[day.main[0],'hand1'],[day.main[1],'hand2'],['hand3']];
+  const blocks=groups.map((group,i) => {
+    const active=group.includes(suggestion());
+    const actions=group.map(step=>{
+      const id=activity(step);
+      const name=id==='hand'?'Hand · '+step.slice(-1)+' van 3':activities[id].name;
+      const cue=step===suggestion()?'Nu':state.later.includes(id)&&!checked(step)?'Straks':'';
+      return button('step',mark(checked(step))+'<span>'+name+'</span>'+tag(cue),
+        'period-btn'+(checked(step)?' checked':'')+(step===suggestion()?' current':''),step,
+        name+(checked(step)?' wijzigen':' afvinken'));
+    }).join('');
+    return '<div class="period '+(active?'present':'')+'"><div class="period-name">'+
+      illustration(icons[i])+'<h2>'+periods[i]+'</h2></div><div class="period-list">'+actions+'</div></div>';
+  }).join('');
+  return heading('Mijn dagritme')+'<div class="periods">'+blocks+'</div>';
+}
+function tiles() {
+  const cards=day.main.map(id=>{
+    const done=complete(id);
+    const flag=status(id);
+    const caption = id==='hand'?description(id):done?'Gedaan':activities[id].detail;
+    return button('log','<span class="tile-top">'+mark(done)+tag(flag==='Gedaan'?'':flag)+'</span>'+
+      illustration(id)+'<strong>'+activities[id].name+'</strong><small>'+caption+'</small>',
+      'tile art-'+id+(flag==='Nu'?' selected':'')+(done?' checked':''), id,actionName(id));
+  }).join('');
+  return heading('Mijn activiteiten')+'<div class="tiles">'+cards+'</div>';
+}
+function columns() {
+  const left=day.main.filter(id=>!complete(id)).map(id=>{
+    const sub=id==='hand'?'Nog '+(3-count(id))+' keer':activities[id].detail;
+    return button('log',mark(false)+'<span>'+activities[id].name+'<small>'+sub+'</small></span>'+tag(status(id)),
+      'move'+(status(id)==='Nu'?' current':''),id,actionName(id));
+  }).join('');
+  const right=day.main.concat(day.extra).filter(id=>count(id)).map(id=>{
+    const sub=id==='hand'?'<small>'+count(id)+' keer gedaan</small>':'';
+    return button('correct',mark(true)+'<span>'+activities[id].name+sub+'</span>','move checked',id,activities[id].name+' wijzigen');
+  }).join('');
+  return '<div class="columns"><div class="todo"><h1>Nog te doen</h1>'+ (left||'<p class="empty">Je bent klaar.</p>')+
+    '</div><div class="done"><h2>Gedaan</h2>'+(right||'<p class="empty">Hier zie je straks wat je hebt gedaan.</p>')+'</div></div>';
+}
+function footer() {
+  const candidate = preview || activity(suggestion());
+  const later = candidate ? button('later','Straks','foot-btn',candidate,activities[candidate].name+' uitstellen') : '';
+  const undo = state.history.length ? button('undo','<span aria-hidden="true">↶</span> Herstel','foot-btn') : '';
+  return '<div class="daily-tools">'+button('all','Alle activiteiten','foot-btn all-btn')+later+undo+'</div>';
+}
+function celebrate() {
+  return '<div class="win">'+illustration('win')+'<div><h1>Goed gedaan!</h1>'+
+    '<p>Je hebt je doelen voor vandaag gehaald.</p></div></div>'+
+    '<div class="completed-list">'+day.main.map(id=>button('correct',mark(true)+activities[id].name,
+    'complete-item',id,activities[id].name+' wijzigen')).join('')+'</div>';
+}
+function render() {
+  const current=designs[design];
+  const top=(design===1 || design===4 || finished()) ?
+    '<div class="simple-date">'+day.name+'<span>'+summary()+'</span></div>':'';
+  const exit=document.body.classList.contains('full')?
+    button('focus','Terug','exit-view','','Terug naar ontwerpen'):'';
+  const nudged = !finished() && !suggestion() && !preview;
+  const cue = nudged?'<div class="later-hint">Voor straks bewaard. Kies zelf wanneer je verdergaat.</div>':'';
+  app.className='variant-'+current.id;
+  app.innerHTML='<section class="daily'+(finished()?' goal-met':'')+'">'+exit+top+
+     '<div class="body-area">'+(finished()?celebrate():current.view())+'</div>'+cue+footer()+'</section>';
+  app.querySelectorAll('canvas').forEach(drawScene);
+  document.querySelectorAll('#tabs button').forEach((tab,i)=>{
+    tab.setAttribute('aria-pressed',i===design?'true':'false');
+  });
+  document.getElementById('analysis').innerHTML='<strong>'+current.title+'</strong> '+current.reason;
+}
+function allRows(ids) {
+  return ids.map(id=>{
+    let action='';
+    if(count(id)) action+=button('remove','−','adjust',id,'Eén keer minder, '+activities[id].name);
+    if(!complete(id)) action+=button('log',id==='hand'?'+1':'Afvinken','record',id,actionName(id));
+    else action+='<span class="already">'+mark(true)+'Gedaan</span>';
+    return '<div class="edit-line"><div>'+activities[id].name+
+      (id==='hand'?'<small>'+description(id)+'</small>':'')+'</div><div class="edit-actions">'+action+'</div></div>';
+  }).join('');
+}
+function showPanel(kind, value) {
+  if(!panel) returnFocus=document.activeElement;
+  panel={kind,value};
+  const isAll=kind==='all';
+  const title=isAll?'Alle activiteiten':activities[activity(value)].name;
+  const text=kind==='step' && activity(value)==='hand'?'Keer '+value.slice(-1)+' van 3':'Afvinken ongedaan maken?';
+  const contents=isAll?'<h3>Vandaag</h3>'+allRows(day.main)+'<h3>Extra</h3>'+allRows(day.extra):
+    '<p>'+text+'</p>'+button(kind==='step'?'remove-step':'remove',activity(value)==='hand'?'1 keer minder':'Ongedaan maken','record',value);
+  overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="panel-name" class="sheet">'+
+    '<div class="panel-top">'+button('close','Terug','back')+'<h2 id="panel-name">'+title+'</h2></div>'+
+    '<div class="panel-body">'+contents+'</div></section>';
+  overlay.hidden=false;
+  document.body.classList.add('modal');
+  overlay.querySelector('.back').focus({preventScroll:true});
+}
+function closePanel() {
+  panel=null;
+  overlay.hidden=true;
+  overlay.innerHTML='';
+  document.body.classList.remove('modal');
+  if(returnFocus && returnFocus.isConnected) returnFocus.focus({preventScroll:true});
+  else focusAfter('.all-btn');
+}
+function focusAfter(selector) {
+  const el=app.querySelector(selector);
+  if(el) el.focus({preventScroll:true});
+}
+function snapshot() {
+  state.history.push({done:state.done.slice(),later:state.later.slice()});
+}
+function update(message) {
+  const before=panel;
+  const scroll=before?overlay.querySelector('.panel-body').scrollTop:0;
+  const active=document.activeElement;
+  const key=active && active.dataset && active.dataset.value;
+  preview=null;
+  render();
+  if(before && before.kind==='all'){
+    showPanel('all');
+    overlay.querySelector('.panel-body').scrollTop=scroll;
+    const replacement=overlay.querySelector('button[data-value="'+key+'"]');
+    if(replacement)replacement.focus({preventScroll:true});
+  } else if(before) closePanel();
+  else if(key)focusAfter('button[data-value="'+key+'"]');
+  document.getElementById('announce').textContent=message;
+}
+function logStep(step) {
+  if(!step || checked(step))return;
+  snapshot();
+  const id=activity(step);
+  state.done.push(step);
+  state.later=state.later.filter(item=>item!==id);
+  update(finished() && day.main.includes(id)?'Goed gedaan! Je hebt je doelen gehaald.':activities[id].name+' · '+description(id));
+}
+function removeStep(step) {
+  if (!checked(step)) return;
+  snapshot();
+  state.done=state.done.filter(item=>item!==step);
+  update(activities[activity(step)].name+' aangepast.');
+}
+function undo() {
+  const last=state.history.pop();
+  if(!last)return;
+  state.done=last.done;
+  state.later=last.later;
+  update('Laatste wijziging hersteld.');
+}
+function toggleView(){
+  const full=document.body.classList.toggle('full');
+  if(full) reviewScroll=window.pageYOffset;
+  render();
+  window.scrollTo(0,full?0:reviewScroll);
+  if(full)focusAfter('.exit-view');
+  else document.querySelector('.focus-btn').focus({preventScroll:true});
+}
+function handleAction(action,value) {
+  switch(action) {
+    case 'design':
+      design=Number(value);
+      preview=null;
+      render();
+      break;
+    case 'reset': selectDay(true);break;
+    case 'focus': toggleView();break;
+    case 'all': showPanel('all');break;
+    case 'close': closePanel();break;
+    case 'correct': showPanel('correct',value);break;
+    case 'remove':
+      removeStep(state.done.slice().reverse().find(step=>activity(step)===value));
+      break;
+    case 'remove-step':removeStep(value);break;
+    case 'step':
+      if(checked(value))showPanel('step',value);
+      else logStep(value);
+      break;
+    case 'log':
+      if(complete(value))showPanel('correct',value);
+      else logStep(openStep(value));
+      break;
+    case 'later':
+      if(!state.later.includes(value)) {
+        snapshot();
+        state.later.push(value);
+      }
+      update(activities[value].name+' voor straks bewaard.');
+      break;
+    case 'choose':
+      preview=value;
+      render();
+      focusAfter('.main-action');
+      break;
+    case 'undo': undo();break;
+  }
+}
+document.getElementById('tabs').innerHTML=designs.map((item,i)=>
+  button('design','<b>'+item.id+'</b><span>'+item.name+'</span>','tab',String(i),item.id+' · '+item.name)
+).join('');
+let lastLog=0;
+document.addEventListener('click',function(e) {
+  if(e.target===overlay){closePanel();return}
+  const target=e.target.closest('button[data-act]');
+  if(!target)return;
+  const action=target.dataset.act;
+  // Protect against a second tap as the next activity moves into place.
+  if(['log','step','later','remove','remove-step','correct','choose'].includes(action)){
+    if(Date.now()-lastLog<390)return;
+    lastLog=Date.now();
+  }
+  handleAction(action,target.dataset.value);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if(panel)closePanel();
+    else if(document.body.classList.contains('full'))toggleView();
+  }
+  if(e.key==='Tab' && panel){
+    const controls=overlay.querySelectorAll('button');
+    const from=e.shiftKey?controls[0]:controls[controls.length-1];
+    const to=e.shiftKey?controls[controls.length-1]:controls[0];
+    if(document.activeElement===from){e.preventDefault();to.focus()}
+  }
+});
+dayField.addEventListener('change',()=>selectDay(false));
+stageField.addEventListener('change',()=>selectDay(true));
+selectDay(true);
+
+</script>
+</body>
+</html>
